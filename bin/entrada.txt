@@ -1,0 +1,11 @@
+int x;
+int y;
+x = 200;
+y = x / 4 + 30 * (5 - 2);
+int z;
+z = y -x;
+int i = 0;
+while (i < z) {
+    x = x - i;
+    i = i + 1;
+}

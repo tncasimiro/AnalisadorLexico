@@ -1,0 +1,58 @@
+/*Documentação: http://www2.cs.tum.edu/projects/cup/*/
+import java_cup.runtime.*;
+
+parser code {:
+    Scanner s;
+    Parser(Scanner s){ this.s = s; }
+
+    java.util.Map<String, Integer> simbolos = new java.util.HashMap<String,Integer>();
+:}
+
+init with {: :};
+scan with {: return s.next_token(); :};
+
+/* -------- Terminais -------- */
+terminal PLUS, MINUS, MULT, DIV;
+terminal LPAREN, RPAREN, SEMI, ATRIB;
+terminal ID, INT, WHILE;
+terminal Integer NUM;
+
+/* -------- Não-terminais -------- */
+non terminal inicio;
+non terminal Integer exp;
+non terminal comando;
+
+/* -------- Precedência -------- */
+precedence left PLUS, MINUS;
+precedence left MULT, DIV;
+
+/* -------- Gramática -------- */
+
+/* Programa é uma sequência de comandos */
+inicio ::= comando:cmd                 {: /* só 1 comando */ :}
+         | inicio comando:cmd          {: /* vários comandos */ :}
+;
+
+/* Tipos de comandos: 
+   - declaração (int x;)
+   - atribuição (x = expr;)
+   - expressão isolada (expr;)
+   - laço while (...) comando
+*/
+comando ::= INT ID:i SEMI              {: simbolos.put(i.toString(), 0); :}
+          | ID:i ATRIB exp:e SEMI      {: simbolos.put(i.toString(), e); :}
+          | exp:e SEMI                 {: System.out.println("Expr = " + e); :}
+          | WHILE LPAREN exp:cond RPAREN comando
+                                        {: System.out.println("While cond = " + cond); :}
+;
+
+/* Expressões */
+exp ::=   exp:e1 PLUS  exp:e2          {: RESULT = e1 + e2; :}
+        | exp:e1 MINUS exp:e2          {: RESULT = e1 - e2; :}
+        | exp:e1 MULT  exp:e2          {: RESULT = e1 * e2; :}
+        | exp:e1 DIV   exp:e2          {: RESULT = e1 / e2; :}
+        | MINUS exp:e                  {: RESULT = -e;      :}
+        | LPAREN exp:e RPAREN          {: RESULT = e;       :}
+        | NUM:n                        {: RESULT = n;       :}
+        | ID:i                         {: RESULT = simbolos.getOrDefault(i.toString(), 0); :}
+;
